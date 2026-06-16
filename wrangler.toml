@@ -1,0 +1,10 @@
+name = "worldtoolx"
+pages_build_output_dir = "./dist"
+compatibility_date = "2024-12-01"
+
+# Static site; no Functions / KV / D1 used.
+# Connect this repo to Cloudflare Pages:
+#   Dashboard > Workers & Pages > Create > Pages > Connect to Git
+#   Framework preset: Astro
+#   Build command:   npm run build
+#   Build output:    dist
