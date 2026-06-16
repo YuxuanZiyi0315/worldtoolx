@@ -1,0 +1,76 @@
+﻿<section class="tool">
+  <h2>JPG to PDF</h2>
+  <label for="jp-files">Image files (JPG, PNG, WebP)</label>
+  <input id="jp-files" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+  <div class="tool__grid-2" style="margin-top:12px;">
+    <div><label for="jp-size">Page size</label>
+      <select id="jp-size">
+        <option value="fit" selected>Fit to image</option>
+        <option value="a4">A4</option>
+        <option value="letter">US Letter</option>
+        <option value="a5">A5</option>
+      </select>
+    </div>
+    <div><label for="jp-orient">Orientation</label>
+      <select id="jp-orient">
+        <option value="auto" selected>Auto</option>
+        <option value="portrait">Portrait</option>
+        <option value="landscape">Landscape</option>
+      </select>
+    </div>
+  </div>
+  <div class="tool__row" style="margin-top:14px;">
+    <button class="btn btn--primary" id="jp-run" disabled>Convert & download</button>
+    <span class="tool__status" id="jp-status"></span>
+  </div>
+</section>
+<script>
+  import { PDFDocument } from 'pdf-lib';
+  const $ = (id) => document.getElementById(id);
+  const files = $('jp-files'), size = $('jp-size'), orient = $('jp-orient'), run = $('jp-run'), status = $('jp-status');
+  files.addEventListener('change', () => { run.disabled = !files.files?.length; status.textContent = files.files?.length ? `${files.files.length} image(s) ready` : ''; });
+  const pageSizes = { a4: [595, 842], letter: [612, 792], a5: [420, 595] };
+  const loadImg = (file) => new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = rej;
+    img.src = URL.createObjectURL(file);
+  });
+  run.addEventListener('click', async () => {
+    if (!files.files?.length) return;
+    run.disabled = true; status.textContent = 'Building PDF...';
+    try {
+      const out = await PDFDocument.create();
+      for (const f of files.files) {
+        const img = await loadImg(f);
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        const embed = f.type === 'image/png' ? await out.embedPng(bytes) : await out.embedJpg(bytes);
+        let pw, ph;
+        if (size.value === 'fit') { pw = img.width; ph = img.height; }
+        else {
+          const [w, h] = pageSizes[size.value];
+          pw = w; ph = h;
+        }
+        if (orient.value === 'landscape' || (orient.value === 'auto' && pw > ph)) {
+          if (ph > pw) [pw, ph] = [ph, pw];
+        } else if (orient.value === 'portrait' && pw > ph) {
+          [pw, ph] = [ph, pw];
+        }
+        const page = out.addPage([pw, ph]);
+        const scale = Math.min(pw / img.width, ph / img.height) * 0.95;
+        const dw = img.width * scale, dh = img.height * scale;
+        page.drawImage(embed, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+      }
+      const bytes = await out.save();
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'images.pdf';
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 100);
+      status.textContent = `Done: ${files.files.length} page(s) created`;
+    } catch (e) {
+      status.textContent = 'Error: ' + (e?.message || e);
+    } finally { run.disabled = false; }
+  });
+</script>

@@ -1,0 +1,37 @@
+﻿<section class="tool">
+  <h2>Compress PDF</h2>
+  <label for="cp-file">PDF file</label>
+  <input id="cp-file" type="file" accept="application/pdf" />
+  <p class="text-muted" style="font-size:.85rem;margin:8px 0 0;">Re-saves the PDF, removing duplicate objects and metadata. Most effective on PDFs generated from images or with redundant streams. Already-tight PDFs may not shrink much.</p>
+  <div class="tool__row" style="margin-top:14px;">
+    <button class="btn btn--primary" id="cp-run" disabled>Compress & download</button>
+    <span class="tool__status" id="cp-status"></span>
+  </div>
+</section>
+<script>
+  import { PDFDocument } from 'pdf-lib';
+  const $ = (id) => document.getElementById(id);
+  const file = $('cp-file'), run = $('cp-run'), status = $('cp-status');
+  file.addEventListener('change', () => { run.disabled = !file.files?.length; });
+  const fmt = (n) => { const u = ['B','KB','MB','GB']; let i = 0; while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; } return `${n.toFixed(1)} ${u[i]}`; };
+  run.addEventListener('click', async () => {
+    if (!file.files?.[0]) return;
+    run.disabled = true; status.textContent = 'Re-saving...';
+    try {
+      const inBytes = await file.files[0].arrayBuffer();
+      const src = await PDFDocument.load(inBytes, { ignoreEncryption: true });
+      src.setTitle(''); src.setAuthor(''); src.setSubject(''); src.setKeywords([]); src.setProducer('WorldToolX'); src.setCreator('WorldToolX');
+      const outBytes = await src.save({ useObjectStreams: true });
+      const blob = new Blob([outBytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'compressed.pdf';
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 100);
+      const saved = ((file.files[0].size - outBytes.byteLength) / file.files[0].size) * 100;
+      status.textContent = `Done: ${fmt(file.files[0].size)} → ${fmt(outBytes.byteLength)} (${saved > 0 ? saved.toFixed(1) + '% smaller' : 'no reduction'})`;
+    } catch (e) {
+      status.textContent = 'Error: ' + (e?.message || e);
+    } finally { run.disabled = false; }
+  });
+</script>

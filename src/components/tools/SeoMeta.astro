@@ -1,0 +1,57 @@
+﻿<section class="tool">
+  <h2>SEO Meta Generator</h2>
+  <div class="tool__grid-2">
+    <div><label>Page title</label><input id="m-title" type="text" placeholder="My Page Title" /></div>
+    <div><label>Author</label><input id="m-author" type="text" placeholder="Jane Doe" /></div>
+    <div style="grid-column:1/-1;"><label>Description (155 chars max)</label><input id="m-desc" type="text" maxlength="200" placeholder="A short summary of the page" /></div>
+    <div style="grid-column:1/-1;"><label>Keywords (comma separated)</label><input id="m-kw" type="text" placeholder="tools, pdf, free" /></div>
+    <div><label>Canonical URL</label><input id="m-canon" type="url" placeholder="https://example.com/page" /></div>
+    <div><label>OG Image URL</label><input id="m-og" type="url" placeholder="https://example.com/og.jpg" /></div>
+    <div><label>OG Type</label>
+      <select id="m-type"><option>website</option><option>article</option><option>product</option></select>
+    </div>
+    <div><label>Twitter card</label>
+      <select id="m-twc"><option value="summary_large_image">summary_large_image</option><option value="summary">summary</option></select>
+    </div>
+  </div>
+  <div class="tool__row" style="margin-top:14px;">
+    <button class="btn btn--primary" id="m-run">Generate</button>
+    <button class="btn btn--ghost" id="m-copy">Copy</button>
+  </div>
+  <pre class="tool__result" id="m-out" style="margin-top:14px;"></pre>
+</section>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const v = (id) => $(id).value.trim();
+  $('m-run').addEventListener('click', () => {
+    const title = v('m-title'), desc = v('m-desc'), kw = v('m-kw'),
+          author = v('m-author'), canon = v('m-canon'), og = v('m-og'),
+          type = v('m-type'), twc = v('m-twc');
+    const lines = [
+      title && `<title>${esc(title)}</title>`,
+      desc && `<meta name="description" content="${esc(desc)}" />`,
+      kw && `<meta name="keywords" content="${esc(kw)}" />`,
+      author && `<meta name="author" content="${esc(author)}" />`,
+      canon && `<link rel="canonical" href="${esc(canon)}" />`,
+      '',
+      title && `<meta property="og:title" content="${esc(title)}" />`,
+      desc && `<meta property="og:description" content="${esc(desc)}" />`,
+      canon && `<meta property="og:url" content="${esc(canon)}" />`,
+      type && `<meta property="og:type" content="${esc(type)}" />`,
+      og && `<meta property="og:image" content="${esc(og)}" />`,
+      '',
+      title && `<meta name="twitter:title" content="${esc(title)}" />`,
+      desc && `<meta name="twitter:description" content="${esc(desc)}" />`,
+      og && `<meta name="twitter:image" content="${esc(og)}" />`,
+      `<meta name="twitter:card" content="${esc(twc)}" />`,
+    ].filter(Boolean);
+    $('m-out').textContent = lines.join('\n');
+  });
+  $('m-copy').addEventListener('click', async () => {
+    const t = $('m-out').textContent;
+    if (!t) return;
+    try { await navigator.clipboard.writeText(t); $('m-copy').textContent = 'Copied!'; setTimeout(() => $('m-copy').textContent = 'Copy', 1200); }
+    catch { $('m-copy').textContent = 'Copy failed'; }
+  });
+</script>

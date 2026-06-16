@@ -1,0 +1,37 @@
+﻿---
+interface Props {
+  position: 'top' | 'middle' | 'bottom' | 'sidebar';
+  label?: string;
+}
+const { position, label = 'Sponsored' } = Astro.props;
+const sizes: Record<string, { w: number; h: number; name: string }> = {
+  top: { w: 728, h: 90, name: 'leaderboard' },
+  middle: { w: 336, h: 280, name: 'large rectangle' },
+  bottom: { w: 728, h: 90, name: 'leaderboard' },
+  sidebar: { w: 300, h: 250, name: 'medium rectangle' },
+};
+const s = sizes[position];
+---
+<aside class={`ad ad--${position}`} data-ad-position={position} aria-label={label}>
+  <span class="ad__label">{label}</span>
+  <div class="ad__frame" data-size={s.name} style={`min-height:${s.h}px;max-width:${s.w}px;`}>
+    {/*
+      Ad slot placeholder. To enable real ads, replace this block with
+      your network's code. Example for Google AdSense:
+
+      <ins class="adsbygoogle"
+           style="display:block;width:{s.w}px;height:{s.h}px"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="XXXXXXXXXX"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script is:inline>
+        (adsbygoogle = window.adsbygoogle || []).push({{ }});
+      </script>
+
+      For other networks (Media.net, Ezoic, custom), drop their tag here.
+      The visible placeholder below only shows when no ad code is present.
+    */}
+    <span class="ad__placeholder">Ad: {s.w}×{s.h} ({s.name})</span>
+  </div>
+</aside>

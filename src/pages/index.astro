@@ -1,0 +1,52 @@
+﻿---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchBox from '../components/SearchBox.astro';
+import ToolCard from '../components/ToolCard.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { tools, categories, toolsByCategory } from '../content/tools';
+
+const featured = tools.filter(t => ['merge-pdf', 'image-resize', 'qr-code', 'json-formatter', 'markdown-to-html', 'image-to-text'].includes(t.slug));
+---
+<BaseLayout title="WorldToolX - Free Online Tools for PDF, Images & SEO" description="Free online tools for PDF, images, SEO and more. No signup required. Files stay in your browser.">
+  <section class="hero">
+    <div class="container">
+      <h1>Free online tools, no signup</h1>
+      <p>PDF, image, text, and AI utilities that run entirely in your browser. Your files never leave your device.</p>
+      <SearchBox />
+    </div>
+  </section>
+
+  <AdSlot position="top" />
+
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <h2>Popular tools</h2>
+        <a href="#all">All tools ↓</a>
+      </div>
+      <div class="tool-grid">
+        {featured.map(t => <ToolCard tool={t} />)}
+      </div>
+    </div>
+  </section>
+
+  <AdSlot position="middle" />
+
+  <section id="all">
+    <div class="container">
+      {categories.map(cat => (
+        <div style="margin-bottom: 32px;">
+          <div class="section-head">
+            <h2>{cat}</h2>
+            <span class="text-muted" style="font-size:.9rem;">{toolsByCategory(cat).length} tools</span>
+          </div>
+          <div class="tool-grid">
+            {toolsByCategory(cat).map(t => <ToolCard tool={t} />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <AdSlot position="bottom" />
+</BaseLayout>

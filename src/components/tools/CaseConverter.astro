@@ -1,0 +1,72 @@
+<section class="tool">
+  <h2>Case Converter</h2>
+  <label for="cc-input">Your text</label>
+  <textarea id="cc-input" style="min-height:200px;" placeholder="Type or paste text here, then pick a case..."></textarea>
+  <div class="tool__row" style="margin-top:14px;">
+    <label for="cc-mode" style="margin:0;">Convert to</label>
+    <select id="cc-mode" style="width:auto;min-width:200px;">
+      <option value="upper">UPPERCASE</option>
+      <option value="lower">lowercase</option>
+      <option value="title">Title Case</option>
+      <option value="sentence">Sentence case</option>
+      <option value="camel">camelCase</option>
+      <option value="pascal">PascalCase</option>
+      <option value="snake">snake_case</option>
+      <option value="kebab">kebab-case</option>
+      <option value="constant">CONSTANT_CASE</option>
+      <option value="reverse">tEsT cAsE (reverse)</option>
+    </select>
+    <button class="btn btn--primary" id="cc-run">Convert</button>
+    <button class="btn btn--ghost" id="cc-copy">Copy</button>
+  </div>
+  <label for="cc-output" style="margin-top:14px;">Result</label>
+  <textarea id="cc-output" style="min-height:200px;" readonly></textarea>
+</section>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const input = $('cc-input'), mode = $('cc-mode'), out = $('cc-output');
+  // Split text into words while preserving original whitespace and punctuation
+  const splitWords = (s) => {
+    // Use Unicode-aware tokenization: matches runs of letters/digits with internal apostrophes
+    return s.match(/[\p{L}\p{N}]+(?:[''\u2019][\p{L}\p{N}]+)*/gu) || [];
+  };
+  const toUpper = (w) => w.toUpperCase();
+  const toLower = (w) => w.toLowerCase();
+  const titleWord = (w) => w.length <= 2 && /^(a|an|and|as|at|but|by|for|if|in|of|on|or|to|vs|via|the)$/i.test(w)
+    ? w.toLowerCase()
+    : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+  const convert = (text, m) => {
+    if (!text) return '';
+    const words = splitWords(text);
+    if (words.length === 0) return text;
+    switch (m) {
+      case 'upper': return text.toUpperCase();
+      case 'lower': return text.toLowerCase();
+      case 'title': return text.replace(/[\p{L}\p{N}]+(?:[''\u2019][\p{L}\p{N}]+)*/gu, titleWord);
+      case 'sentence': {
+        // Capitalize first letter of each sentence-ending chunk
+        return text.replace(/(^|[.!?]\s+|\n)([^\p{L}\p{N}''\u2019]*)([\p{L}\p{N}])/gu, (_, p, p2, p3) => p + p2 + p3.toUpperCase());
+      }
+      case 'camel': {
+        const lower = words.map(w => w.toLowerCase());
+        return lower[0] + lower.slice(1).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+      }
+      case 'pascal': return words.map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join('');
+      case 'snake': return words.map(w => w.toLowerCase()).join('_');
+      case 'kebab': return words.map(w => w.toLowerCase()).join('-');
+      case 'constant': return words.map(w => w.toUpperCase()).join('_');
+      case 'reverse': {
+        // Alternating lower/UPPER
+        return text.split('').map((ch, i) => i % 2 === 0 ? ch.toLowerCase() : ch.toUpperCase()).join('');
+      }
+      default: return text;
+    }
+  };
+  const run = () => { out.value = convert(input.value, mode.value); };
+  $('cc-run').addEventListener('click', run);
+  mode.addEventListener('change', run);
+  $('cc-copy').addEventListener('click', async () => {
+    if (!out.value) return;
+    try { await navigator.clipboard.writeText(out.value); $('cc-copy').textContent = 'Copied!'; setTimeout(() => $('cc-copy').textContent = 'Copy', 1200); } catch {}
+  });
+</script>

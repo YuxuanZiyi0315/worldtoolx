@@ -1,0 +1,49 @@
+﻿<section class="tool">
+  <h2>Text to Image</h2>
+  <label for="tt-prompt">Prompt (describe the image you want)</label>
+  <textarea id="tt-prompt" placeholder="a red fox sitting in a snowy forest, cinematic lighting" rows="3"></textarea>
+  <div class="tool__grid-2" style="margin-top:12px;">
+    <div><label for="tt-w">Width</label><input id="tt-w" type="number" min="64" max="1024" value="512" step="64" /></div>
+    <div><label for="tt-h">Height</label><input id="tt-h" type="number" min="64" max="1024" value="512" step="64" /></div>
+    <div><label for="tt-seed">Seed (optional, blank = random)</label><input id="tt-seed" type="number" placeholder="e.g. 42" /></div>
+    <div><label for="tt-model">Model</label>
+      <select id="tt-model">
+        <option value="flux" selected>Flux</option>
+        <option value="turbo">Turbo</option>
+      </select>
+    </div>
+  </div>
+  <div class="tool__row" style="margin-top:14px;">
+    <button class="btn btn--primary" id="tt-run">Generate</button>
+    <span class="tool__status" id="tt-status"></span>
+  </div>
+  <img id="tt-img" class="tool__preview" style="display:none;margin-top:14px;" alt="Generated" />
+</section>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const prompt = $('tt-prompt'), w = $('tt-w'), h = $('tt-h'),
+        seed = $('tt-seed'), model = $('tt-model'),
+        run = $('tt-run'), status = $('tt-status'), img = $('tt-img');
+  run.addEventListener('click', async () => {
+    const p = prompt.value.trim();
+    if (!p) { status.textContent = 'Enter a prompt'; return; }
+    run.disabled = true; status.textContent = 'Generating...'; img.style.display = 'none';
+    try {
+      const params = new URLSearchParams({ width: w.value, height: h.value, model: model.value, nologo: 'true' });
+      if (seed.value) params.set('seed', seed.value);
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?${params}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      img.src = objUrl; img.style.display = 'block';
+      img.onload = () => URL.revokeObjectURL(objUrl);
+      status.textContent = 'Done (right-click to save, or use the link)';
+      const dl = document.createElement('a');
+      dl.href = url; dl.download = `${p.slice(0, 30).replace(/[^\w]+/g, '_')}.jpg`;
+      dl.textContent = ' Open / save image'; dl.target = '_blank';
+      dl.style.marginLeft = '12px';
+      status.appendChild(dl);
+    } catch (e) { status.textContent = 'Error: ' + (e?.message || e); } finally { run.disabled = false; }
+  });
+</script>

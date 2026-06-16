@@ -1,0 +1,24 @@
+﻿---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AdSlot from '../components/AdSlot.astro';
+---
+<BaseLayout title="About - WorldToolX" description="WorldToolX is a free collection of browser-based utilities. Learn about the project and the principles behind it.">
+  <div class="container">
+    <AdSlot position="top" />
+    <article class="prose">
+      <h1>About WorldToolX</h1>
+      <p>WorldToolX is a free collection of small utilities for working with PDFs, images, text, and other common tasks on the web. The site is designed to be fast, private, and zero-friction.</p>
+      <h2>How it works</h2>
+      <p>Almost every tool on WorldToolX runs entirely in your browser. When you upload a file, it stays on your device; nothing is uploaded to a server. The exceptions are tools that need a third-party API (such as text-to-image), in which case the request is made directly from your browser to the provider.</p>
+      <h2>Why browser-based</h2>
+      <ul>
+        <li>Privacy: your files never touch our servers.</li>
+        <li>Speed: no upload, no wait; processing is local.</li>
+        <li>Cost: we can offer the tools for free without running heavy infrastructure.</li>
+      </ul>
+      <h2>Open source</h2>
+      <p>The site is open source and built on the open web. The full source code is available on GitHub, and contributions are welcome.</p>
+    </article>
+    <AdSlot position="bottom" />
+  </div>
+</BaseLayout>

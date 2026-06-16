@@ -1,0 +1,27 @@
+﻿---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AdSlot from '../components/AdSlot.astro';
+const posts = [
+  { slug: 'why-browser-tools', title: 'Why browser-based tools are the future', date: '2025-01-12', excerpt: 'Privacy, speed, and the case for client-side processing.' },
+  { slug: 'compress-pdf-guide', title: 'How PDF compression actually works', date: '2025-01-08', excerpt: 'A look under the hood of PDF size optimization.' },
+  { slug: 'image-formats-2025', title: 'Choosing the right image format in 2025', date: '2024-12-30', excerpt: 'When to use JPG, PNG, WebP, and AVIF.' },
+];
+---
+<BaseLayout title="Blog - WorldToolX" description="Articles about web tools, file formats, and the open web.">
+  <div class="container">
+    <AdSlot position="top" />
+    <article class="prose">
+      <h1>Blog</h1>
+      <p>Articles, guides, and notes about the tools we build and the formats we work with.</p>
+      <ul>
+        {posts.map(p => (
+          <li>
+            <a href={`#${p.slug}`}><strong>{p.title}</strong></a>
+            <div style="color:var(--text-muted);font-size:.88rem;margin:2px 0 6px;">{p.date} · {p.excerpt}</div>
+          </li>
+        ))}
+      </ul>
+    </article>
+    <AdSlot position="bottom" />
+  </div>
+</BaseLayout>

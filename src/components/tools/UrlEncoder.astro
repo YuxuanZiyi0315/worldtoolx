@@ -1,0 +1,51 @@
+<section class="tool">
+  <h2>URL Encoder / Decoder</h2>
+  <p style="color:var(--text-soft);font-size:.9rem;margin:0 0 12px;">Percent-encode special characters in a URL or decode them back. Useful for query strings.</p>
+  <label for="ue-input">Input</label>
+  <textarea id="ue-input" style="min-height:160px;" placeholder="https://example.com/search?q=hello world&lang=en"></textarea>
+  <div class="tool__row" style="margin-top:14px;">
+    <label style="margin:0;"><input type="checkbox" id="ue-comp" checked /> Encode full URL (keeps : / ? &amp; = un-encoded)</label>
+  </div>
+  <div class="tool__row" style="margin-top:8px;">
+    <button class="btn btn--primary" id="ue-enc">Encode &rarr;</button>
+    <button class="btn btn--secondary" id="ue-dec">&larr; Decode</button>
+    <span class="tool__status" id="ue-status"></span>
+  </div>
+  <label for="ue-output" style="margin-top:14px;">Output</label>
+  <textarea id="ue-output" style="min-height:160px;" readonly></textarea>
+  <div class="tool__row" style="margin-top:12px;">
+    <button class="btn btn--ghost" id="ue-copy">Copy output</button>
+    <button class="btn btn--ghost" id="ue-swap">Swap in/out</button>
+  </div>
+</section>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const input = $('ue-input'), output = $('ue-output'), status = $('ue-status'), comp = $('ue-comp');
+  // Smart full-URL encoder: parse and re-encode each component so URL syntax stays readable.
+  const encodeFullUrl = (raw) => {
+    // new URL() already percent-encodes path, search params, and hash on parse,
+    // so we use the normalized forms directly to avoid double-encoding.
+    const url = new URL(raw);
+    return url.protocol + '//' + url.host + url.pathname + url.search + url.hash;
+  };
+  const setStatus = (msg, ok = true) => {
+    status.textContent = msg;
+    status.className = 'tool__status' + (ok ? ' tool__status--ok' : '');
+  };
+  $('ue-enc').addEventListener('click', () => {
+    try {
+      const s = input.value;
+      output.value = comp.checked ? encodeFullUrl(s) : encodeURIComponent(s);
+      setStatus(`Encoded: ${s.length} \u2192 ${output.value.length} chars`, true);
+    } catch (e) { setStatus('Encode failed: ' + e.message, false); }
+  });
+  $('ue-dec').addEventListener('click', () => {
+    try { output.value = decodeURIComponent(input.value.replace(/\+/g, ' ')); setStatus('Decoded', true); }
+    catch (e) { setStatus('Decode failed: ' + e.message, false); }
+  });
+  $('ue-copy').addEventListener('click', async () => {
+    if (!output.value) return;
+    try { await navigator.clipboard.writeText(output.value); $('ue-copy').textContent = 'Copied!'; setTimeout(() => $('ue-copy').textContent = 'Copy output', 1200); } catch {}
+  });
+  $('ue-swap').addEventListener('click', () => { const t = input.value; input.value = output.value; output.value = t; });
+</script>

@@ -1,0 +1,37 @@
+﻿<section class="tool">
+  <h2>Merge PDF</h2>
+  <label for="merge-files">PDF files (in the order you want them merged)</label>
+  <input id="merge-files" type="file" accept="application/pdf" multiple />
+  <div class="tool__row" style="margin-top:14px;">
+    <button class="btn btn--primary" id="merge-run" disabled>Merge & download</button>
+    <span class="tool__status" id="merge-status"></span>
+  </div>
+</section>
+<script>
+  import { PDFDocument } from 'pdf-lib';
+  const $ = (id) => document.getElementById(id);
+  const input = $('merge-files'), run = $('merge-run'), status = $('merge-status');
+  input.addEventListener('change', () => { run.disabled = !input.files?.length; status.textContent = input.files?.length ? `${input.files.length} file(s) ready` : ''; });
+  run.addEventListener('click', async () => {
+    if (!input.files?.length) return;
+    run.disabled = true; status.textContent = 'Merging...';
+    try {
+      const out = await PDFDocument.create();
+      for (const f of input.files) {
+        const src = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
+        const pages = await out.copyPages(src, src.getPageIndices());
+        pages.forEach(p => out.addPage(p));
+      }
+      const bytes = await out.save();
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'merged.pdf';
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 100);
+      status.textContent = `Done: ${input.files.length} file(s) merged`;
+    } catch (e) {
+      status.textContent = 'Error: ' + (e?.message || e);
+    } finally { run.disabled = false; }
+  });
+</script>

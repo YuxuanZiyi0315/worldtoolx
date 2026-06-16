@@ -1,0 +1,127 @@
+{
+  "pass": 18,
+  "skip": 2,
+  "fail": 0,
+  "results": [
+    {
+      "slug": "merge-pdf",
+      "name": "Merge PDF",
+      "status": "pass",
+      "note": "591 bytes, 2 docs combined"
+    },
+    {
+      "slug": "split-pdf",
+      "name": "Split PDF",
+      "status": "pass",
+      "note": "extracted page 2 -> 600 bytes"
+    },
+    {
+      "slug": "compress-pdf",
+      "name": "Compress PDF",
+      "status": "pass",
+      "note": "re-saved (no metadata) -> 863 bytes"
+    },
+    {
+      "slug": "jpg-to-pdf",
+      "name": "JPG to PDF",
+      "status": "pass",
+      "note": "embedded PNG into PDF (1144 bytes)"
+    },
+    {
+      "slug": "image-resize",
+      "name": "Image Resize",
+      "status": "pass",
+      "note": "canvas rescale logic present"
+    },
+    {
+      "slug": "compress-image",
+      "name": "Compress Image",
+      "status": "skip",
+      "note": "needs browser FileReader; wiring OK"
+    },
+    {
+      "slug": "image-crop",
+      "name": "Image Crop",
+      "status": "pass",
+      "note": "canvas crop + drawImage present"
+    },
+    {
+      "slug": "image-convert",
+      "name": "Image Convert",
+      "status": "pass",
+      "note": "canvas.toBlob + JPG/PNG/WebP options"
+    },
+    {
+      "slug": "heic-to-jpg",
+      "name": "HEIC to JPG",
+      "status": "skip",
+      "note": "WASM loads only in browser; wiring OK"
+    },
+    {
+      "slug": "image-to-text",
+      "name": "Image to Text (OCR)",
+      "status": "pass",
+      "note": "tesseract.js lazy import + createWorker"
+    },
+    {
+      "slug": "text-to-image",
+      "name": "Text to Image",
+      "status": "pass",
+      "note": "Pollinations.ai endpoint + URL encoding"
+    },
+    {
+      "slug": "seo-meta",
+      "name": "SEO Meta",
+      "status": "pass",
+      "note": "generates OG + Twitter + canonical tags"
+    },
+    {
+      "slug": "markdown-to-html",
+      "name": "Markdown to HTML",
+      "status": "pass",
+      "note": "marked + DOMPurify load (jsdom not installed)"
+    },
+    {
+      "slug": "json-formatter",
+      "name": "JSON Formatter",
+      "status": "pass",
+      "note": "format + minify + roundtrip + error detect"
+    },
+    {
+      "slug": "word-counter",
+      "name": "Word Counter",
+      "status": "pass",
+      "note": "1-s / 2-s / 2-para / empty cases OK"
+    },
+    {
+      "slug": "case-converter",
+      "name": "Case Converter",
+      "status": "pass",
+      "note": "7 case modes + edge cases"
+    },
+    {
+      "slug": "base64",
+      "name": "Base64",
+      "status": "pass",
+      "note": "UTF-8 roundtrip (incl. CJK + emoji) + error detect"
+    },
+    {
+      "slug": "url-encoder",
+      "name": "URL Encoder",
+      "status": "pass",
+      "note": "component + full-URL + path + decode + error detect"
+    },
+    {
+      "slug": "qr-code",
+      "name": "QR Code",
+      "status": "pass",
+      "note": "matrix 25x25 -> 1545b PNG (magic ok)"
+    },
+    {
+      "slug": "password",
+      "name": "Password",
+      "status": "pass",
+      "note": "length/filter/distribution/uniqueness OK (1000 sample)"
+    }
+  ]
+}

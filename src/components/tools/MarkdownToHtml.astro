@@ -1,0 +1,44 @@
+﻿<section class="tool">
+  <h2>Markdown to HTML</h2>
+  <div class="tool__grid-2">
+    <div>
+      <label>Markdown</label>
+      <textarea id="md-in" style="min-height:240px;" placeholder="# Hello\n\nType **markdown** here."># Hello World
+
+This is **Markdown** with [a link](https://example.com).
+
+- One
+- Two
+- Three
+
+```js
+console.log('code blocks work too');
+```</textarea>
+    </div>
+    <div>
+      <label>HTML output (sanitized)</label>
+      <textarea id="md-out" style="min-height:240px;" readonly></textarea>
+    </div>
+  </div>
+  <div class="tool__row" style="margin-top:14px;">
+    <button class="btn btn--primary" id="md-conv">Convert</button>
+    <button class="btn btn--ghost" id="md-copy">Copy</button>
+  </div>
+  <div id="md-preview" style="margin-top:14px;padding:12px;background:var(--bg-soft);border:1px solid var(--border);border-radius:8px;"></div>
+</section>
+<script>
+  import { marked } from 'marked';
+  import DOMPurify from 'dompurify';
+  const $ = (id) => document.getElementById(id);
+  const convert = () => {
+    const html = DOMPurify.sanitize(marked.parse($('md-in').value));
+    $('md-out').value = html;
+    $('md-preview').innerHTML = html;
+  };
+  $('md-conv').addEventListener('click', convert);
+  $('md-in').addEventListener('input', convert);
+  $('md-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('md-out').value); $('md-copy').textContent = 'Copied!'; setTimeout(() => $('md-copy').textContent = 'Copy', 1200); } catch {}
+  });
+  convert();
+</script>

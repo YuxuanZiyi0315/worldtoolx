@@ -1,0 +1,65 @@
+<section class="tool">
+  <h2>QR Code Generator</h2>
+  <label for="qr-text">Text, URL, or data</label>
+  <textarea id="qr-text" style="min-height:100px;" placeholder="https://worldtoolx.com">https://worldtoolx.com</textarea>
+  <div class="tool__grid-2" style="margin-top:12px;">
+    <div><label for="qr-size">Size (px)</label>
+      <select id="qr-size"><option>128</option><option selected>256</option><option>512</option><option>1024</option></select>
+    </div>
+    <div><label for="qr-ecc">Error correction</label>
+      <select id="qr-ecc">
+        <option value="L">Low (~7%)</option>
+        <option value="M" selected>Medium (~15%)</option>
+        <option value="Q">Quartile (~25%)</option>
+        <option value="H">High (~30%)</option>
+      </select>
+    </div>
+    <div><label for="qr-fg">Foreground</label><input id="qr-fg" type="color" value="#0f172a" /></div>
+    <div><label for="qr-bg">Background</label><input id="qr-bg" type="color" value="#ffffff" /></div>
+  </div>
+  <div class="tool__row" style="margin-top:14px;">
+    <button class="btn btn--primary" id="qr-run">Generate</button>
+    <button class="btn btn--secondary" id="qr-dl" disabled>Download PNG</button>
+    <span class="tool__status" id="qr-status"></span>
+  </div>
+  <div id="qr-wrap" style="display:flex;justify-content:center;margin-top:16px;background:#fff;padding:16px;border-radius:8px;border:1px solid var(--border);">
+    <canvas id="qr-canvas" style="max-width:100%;height:auto;"></canvas>
+  </div>
+</section>
+<script>
+  import QRCode from 'qrcode';
+  const $ = (id) => document.getElementById(id);
+  const text = $('qr-text'), size = $('qr-size'), ecc = $('qr-ecc'),
+        fg = $('qr-fg'), bg = $('qr-bg'),
+        run = $('qr-run'), dl = $('qr-dl'), status = $('qr-status'),
+        canvas = $('qr-canvas');
+  const generate = async () => {
+    const t = text.value.trim();
+    if (!t) { status.textContent = 'Enter some text or a URL'; return; }
+    run.disabled = true; status.textContent = 'Generating...';
+    try {
+      await QRCode.toCanvas(canvas, t, {
+        width: parseInt(size.value, 10),
+        margin: 2,
+        errorCorrectionLevel: ecc.value,
+        color: { dark: fg.value, light: bg.value },
+      });
+      status.textContent = 'Done'; dl.disabled = false;
+    } catch (e) { status.textContent = 'Error: ' + (e?.message || e); dl.disabled = true; }
+    finally { run.disabled = false; }
+  };
+  run.addEventListener('click', generate);
+  [text, size, ecc, fg, bg].forEach(el => el.addEventListener('input', () => { if (!dl.disabled) generate(); }));
+  text.addEventListener('change', generate);
+  dl.addEventListener('click', () => {
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `qrcode-${Date.now()}.png`;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 100);
+    }, 'image/png');
+  });
+  generate();
+</script>

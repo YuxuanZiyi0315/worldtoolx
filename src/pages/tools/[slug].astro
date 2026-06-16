@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { tools } from '../../content/tools';
+
+export function getStaticPaths() {
+  return tools.map(t => ({ params: { slug: t.slug }, props: { tool: t } }));
+}
+
+const { tool } = Astro.props;
+const Component = tool.component;
+const related = tools.filter(t => t.category === tool.category && t.slug !== tool.slug).slice(0, 5);
+---
+<BaseLayout title={`${tool.name} - WorldToolX`} description={tool.description}>
+  <div class="container">
+    <AdSlot position="top" />
+    <div class="tool-page">
+      <header class="tool-page__head">
+        <h1>{tool.name}</h1>
+        <p>{tool.description}</p>
+      </header>
+      <div class="tool-page__body">
+        <Component />
+        <AdSlot position="middle" />
+      </div>
+      <aside class="tool-page__sidebar">
+        <AdSlot position="sidebar" />
+        {related.length > 0 && (
+          <div class="sidebar-block">
+            <h3>Related tools</h3>
+            <ul>
+              {related.map(r => <li><a href={`/tools/${r.slug}`}>{r.name}</a></li>)}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+    <AdSlot position="bottom" />
+  </div>
+</BaseLayout>

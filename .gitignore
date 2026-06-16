@@ -1,0 +1,38 @@
+# build
+dist/
+.output/
+.astro/
+
+# deps
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# env
+.env
+.env.production
+
+# editor
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# bundle (we generate this for the user to push)
+worldtoolx.bundle
+
+# local cache
+.npm-cache/
+
+# build logs (local only)
+build.log
+npm-install.log
+npm-install-err.log
+
+# test artifact
+tests/results.json

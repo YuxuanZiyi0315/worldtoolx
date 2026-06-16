@@ -1,0 +1,42 @@
+﻿---
+import { tools } from '../content/tools';
+const json = JSON.stringify(tools.map(t => ({ slug: t.slug, name: t.name, description: t.description, category: t.category, keywords: t.keywords })));
+---
+<div class="search" data-search>
+  <svg class="search__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="11" cy="11" r="8"></circle>
+    <path d="m21 21-4.3-4.3"></path>
+  </svg>
+  <label for="tool-search" class="sr-only">Search tools</label>
+  <input id="tool-search" type="search" placeholder="Search 20 tools (e.g. merge pdf, qr code, json)" autocomplete="off" aria-label="Search tools" />
+  <div class="search__results" role="listbox" aria-label="Search results"></div>
+</div>
+<script type="application/json" id="tool-index" set:html={json}></script>
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-search]');
+    if (!root) return;
+    const input = root.querySelector('input');
+    const list = root.querySelector('.search__results');
+    const idx = JSON.parse(document.getElementById('tool-index').textContent);
+    const open = (open) => list.setAttribute('data-open', open ? 'true' : 'false');
+    const score = (t, q) => {
+      const hay = (t.name + ' ' + t.description + ' ' + t.category + ' ' + (t.keywords || []).join(' ')).toLowerCase();
+      if (hay.includes(q)) return 1 + (t.name.toLowerCase().startsWith(q) ? 2 : 0);
+      return 0;
+    };
+    const render = (q) => {
+      if (!q) { open(false); list.innerHTML = ''; return; }
+      const hits = idx.map(t => ({ t, s: score(t, q) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 8).map(x => x.t);
+      if (!hits.length) { open(true); list.innerHTML = '<div class="search__hit"><span>No results</span></div>'; return; }
+      list.innerHTML = hits.map(t => `<a class="search__hit" role="option" href="/tools/${t.slug}"><span>${t.name}</span><small>${t.category} · ${t.description}</small></a>`).join('');
+      open(true);
+    };
+    input.addEventListener('input', e => render(e.target.value.trim().toLowerCase()));
+    input.addEventListener('focus', e => { if (e.target.value.trim()) render(e.target.value.trim().toLowerCase()); });
+    document.addEventListener('click', e => { if (!root.contains(e.target)) open(false); });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { input.value = ''; open(false); }
+    });
+  })();
+</script>

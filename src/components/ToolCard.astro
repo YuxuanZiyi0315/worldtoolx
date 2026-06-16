@@ -1,0 +1,12 @@
+﻿---
+import type { Tool } from '../content/tools';
+interface Props { tool: Tool; }
+const { tool } = Astro.props;
+---
+<a class="tool-card" href={`/tools/${tool.slug}`} aria-label={tool.name}>
+  <span class="tool-card__icon" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={tool.icon} />
+  </span>
+  <h3>{tool.name}</h3>
+  <p>{tool.shortDescription}</p>
+</a>

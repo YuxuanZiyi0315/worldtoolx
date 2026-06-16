@@ -1,0 +1,40 @@
+﻿<section class="tool">
+  <h2>JSON Formatter</h2>
+  <div class="tool__grid-2">
+    <div>
+      <label>JSON input</label>
+      <textarea id="j-in" style="min-height:240px;" placeholder='{"hello":"world"}'></textarea>
+      <div class="tool__error" id="j-err"></div>
+    </div>
+    <div>
+      <label>Output</label>
+      <textarea id="j-out" style="min-height:240px;" readonly></textarea>
+    </div>
+  </div>
+  <div class="tool__row" style="margin-top:14px;">
+    <button class="btn btn--primary" id="j-prett" data-indent="2">Format (2-space)</button>
+    <button class="btn btn--secondary" id="j-prett4" data-indent="4">Format (4-space)</button>
+    <button class="btn btn--secondary" id="j-min">Minify</button>
+    <button class="btn btn--ghost" id="j-copy">Copy</button>
+  </div>
+</section>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let lastOut = '';
+  const handle = (fn) => () => {
+    try {
+      const v = $('j-in').value;
+      const obj = JSON.parse(v);
+      lastOut = fn(obj);
+      $('j-out').value = lastOut;
+      $('j-err').textContent = '';
+    } catch (e) { $('j-err').textContent = 'Invalid JSON: ' + e.message; $('j-out').value = ''; lastOut = ''; }
+  };
+  document.getElementById('j-prett').addEventListener('click', handle(o => JSON.stringify(o, null, 2)));
+  document.getElementById('j-prett4').addEventListener('click', handle(o => JSON.stringify(o, null, 4)));
+  document.getElementById('j-min').addEventListener('click', handle(o => JSON.stringify(o)));
+  document.getElementById('j-copy').addEventListener('click', async () => {
+    if (!lastOut) return;
+    try { await navigator.clipboard.writeText(lastOut); document.getElementById('j-copy').textContent = 'Copied!'; setTimeout(() => document.getElementById('j-copy').textContent = 'Copy', 1200); } catch {}
+  });
+</script>

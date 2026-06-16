@@ -1,0 +1,36 @@
+﻿---
+import { tools } from '../content/tools';
+const pdf = tools.filter(t => t.category === 'PDF').slice(0, 6);
+const image = tools.filter(t => t.category === 'Image').slice(0, 6);
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div>
+        <h4>WorldToolX</h4>
+        <p>Free online tools. No signup. Files stay in your browser.</p>
+      </div>
+      <div>
+        <h4>PDF</h4>
+        <ul>{pdf.map(t => <li><a href={`/tools/${t.slug}`}>{t.name}</a></li>)}</ul>
+      </div>
+      <div>
+        <h4>Image</h4>
+        <ul>{image.map(t => <li><a href={`/tools/${t.slug}`}>{t.name}</a></li>)}</ul>
+      </div>
+      <div>
+        <h4>More</h4>
+        <ul>
+          <li><a href="/about">About</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/sitemap-index.xml">Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>© {new Date().getFullYear()} WorldToolX. All rights reserved.</span>
+      <span>Built with Astro · Hosted on Cloudflare Pages</span>
+    </div>
+  </div>
+</footer>

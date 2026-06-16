@@ -1,0 +1,72 @@
+<section class="tool">
+  <h2>Word Counter</h2>
+  <label for="wc-input">Text to analyze</label>
+  <textarea id="wc-input" style="min-height:280px;" placeholder="Paste or type your text here..."></textarea>
+  <div class="tool__grid-2" style="margin-top:16px;">
+    <div>
+      <div class="tool__row" style="margin:0 0 8px;gap:24px;flex-wrap:wrap;">
+        <span><strong id="wc-words">0</strong> <small>words</small></span>
+        <span><strong id="wc-chars">0</strong> <small>characters</small></span>
+        <span><strong id="wc-charsns">0</strong> <small>no spaces</small></span>
+      </div>
+      <div class="tool__row" style="margin:0;gap:24px;flex-wrap:wrap;">
+        <span><strong id="wc-sent">0</strong> <small>sentences</small></span>
+        <span><strong id="wc-para">0</strong> <small>paragraphs</small></span>
+        <span><strong id="wc-time">0 min</strong> <small>reading time</small></span>
+      </div>
+    </div>
+    <div>
+      <div class="tool__row" style="margin:0;">
+        <button class="btn btn--secondary" id="wc-sample">Load sample</button>
+        <button class="btn btn--ghost" id="wc-clear">Clear</button>
+        <button class="btn btn--ghost" id="wc-copy">Copy stats</button>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const input = $('wc-input');
+  const out = {
+    words: $('wc-words'),
+    chars: $('wc-chars'),
+    charsns: $('wc-charsns'),
+    sent: $('wc-sent'),
+    para: $('wc-para'),
+    time: $('wc-time'),
+  };
+  const sample = `The quick brown fox jumps over the lazy dog. This sentence contains every letter in the English alphabet, which makes it perfect for testing fonts and typing speed.
+
+Word counters are essential tools for writers, students, and professionals. They help you stay within character limits, meet word count requirements, and gauge the time your readers will spend on your content. Most people read at around 200 to 250 words per minute, so a 1000-word article takes about four minutes to read.
+
+Try pasting your own text above to see real-time statistics.`;
+  const count = (txt) => {
+    const trimmed = txt.trim();
+    const words = trimmed ? (trimmed.match(/\S+/g) || []).length : 0;
+    const chars = txt.length;
+    const charsNoSpaces = (txt.replace(/\s+/g, '')).length;
+    const sent = trimmed ? (trimmed.match(/[^.!?\n]+[.!?]+(\s|$)|[^.!?\n]+$/g) || []).length : 0;
+    const para = trimmed ? (txt.split(/\n\s*\n/).filter(p => p.trim()).length) : 0;
+    const minutes = words / 230;
+    const time = minutes < 1 ? '< 1 min' : (minutes < 10 ? `${Math.round(minutes)} min` : `${Math.round(minutes)} min`);
+    return { words, chars, charsns, sent, para, time };
+  };
+  const render = () => {
+    const s = count(input.value);
+    out.words.textContent = s.words.toLocaleString();
+    out.chars.textContent = s.chars.toLocaleString();
+    out.charsns.textContent = s.charsns.toLocaleString();
+    out.sent.textContent = s.sent.toLocaleString();
+    out.para.textContent = s.para.toLocaleString();
+    out.time.textContent = s.time;
+  };
+  input.addEventListener('input', render);
+  $('wc-sample').addEventListener('click', () => { input.value = sample; render(); });
+  $('wc-clear').addEventListener('click', () => { input.value = ''; render(); });
+  $('wc-copy').addEventListener('click', async () => {
+    const s = count(input.value);
+    const txt = `Words: ${s.words}\nCharacters: ${s.chars}\nCharacters (no spaces): ${s.charsns}\nSentences: ${s.sent}\nParagraphs: ${s.para}\nReading time: ${s.time}`;
+    try { await navigator.clipboard.writeText(txt); $('wc-copy').textContent = 'Copied!'; setTimeout(() => $('wc-copy').textContent = 'Copy stats', 1200); } catch {}
+  });
+  render();
+</script>

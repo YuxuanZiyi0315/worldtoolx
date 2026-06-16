@@ -1,0 +1,59 @@
+<section class="tool">
+  <h2>Base64 Encoder / Decoder</h2>
+  <p style="color:var(--text-soft);font-size:.9rem;margin:0 0 12px;">UTF-8 safe. Files never leave your browser.</p>
+  <label for="b64-input">Input</label>
+  <textarea id="b64-input" style="min-height:200px;" placeholder="Type or paste text to encode/decode..."></textarea>
+  <div class="tool__row" style="margin-top:14px;">
+    <button class="btn btn--primary" id="b64-enc">Encode →</button>
+    <button class="btn btn--secondary" id="b64-dec">← Decode</button>
+    <span class="tool__status" id="b64-status"></span>
+  </div>
+  <label for="b64-output" style="margin-top:14px;">Output</label>
+  <textarea id="b64-output" style="min-height:200px;" readonly></textarea>
+  <div class="tool__row" style="margin-top:12px;">
+    <button class="btn btn--ghost" id="b64-copy">Copy output</button>
+    <button class="btn btn--ghost" id="b64-swap">Swap in/out</button>
+  </div>
+</section>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const input = $('b64-input'), output = $('b64-output'), status = $('b64-status');
+  // UTF-8 safe: convert string to bytes via TextEncoder, then to binary string for btoa
+  const utf8ToB64 = (str) => {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  };
+  const b64ToUtf8 = (b64) => {
+    const bin = atob(b64.replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  };
+  const setStatus = (msg, ok = true) => {
+    status.textContent = msg;
+    status.className = 'tool__status' + (ok ? ' tool__status--ok' : '');
+  };
+  $('b64-enc').addEventListener('click', () => {
+    try { output.value = utf8ToB64(input.value); setStatus(`Encoded: ${input.value.length} → ${output.value.length} chars`, true); }
+    catch (e) { setStatus('Encode failed: ' + e.message, false); }
+  });
+  $('b64-dec').addEventListener('click', () => {
+    try {
+      const result = b64ToUtf8(input.value);
+      output.value = result;
+      setStatus(`Decoded: ${input.value.length} → ${result.length} chars`, true);
+    } catch (e) { setStatus('Decode failed: not valid Base64 (' + e.message + ')', false); }
+  });
+  $('b64-copy').addEventListener('click', async () => {
+    if (!output.value) return;
+    try { await navigator.clipboard.writeText(output.value); $('b64-copy').textContent = 'Copied!'; setTimeout(() => $('b64-copy').textContent = 'Copy output', 1200); } catch {}
+  });
+  $('b64-swap').addEventListener('click', () => {
+    const t = input.value; input.value = output.value; output.value = t;
+  });
+</script>
